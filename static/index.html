@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>kcal — kitchen journal</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍽️</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..800,100;1,9..144,300..800,100&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- ───────────── Header ───────────── -->
+    <header class="topbar">
+      <a class="brand" href="#journal" aria-label="kcal home">
+        <span class="brand-plate" aria-hidden="true"></span>
+        <span class="brand-word">kcal</span>
+        <span class="brand-tag">a kitchen journal</span>
+      </a>
+
+      <nav class="tabs" role="tablist" aria-label="Sections">
+        <button class="tab" role="tab" data-view="journal" aria-selected="true">Journal</button>
+        <button class="tab" role="tab" data-view="body" aria-selected="false">Body</button>
+        <button class="tab" role="tab" data-view="pantry" aria-selected="false">Pantry</button>
+      </nav>
+
+      <div class="top-actions">
+        <span class="save-state" id="saveState" title="Where your data lives"></span>
+        <button class="icon-btn" id="themeBtn" title="Switch theme" aria-label="Switch theme"></button>
+        <div class="menu-wrap">
+          <button class="icon-btn" id="menuBtn" aria-haspopup="true" aria-expanded="false" aria-label="More">⋯</button>
+          <div class="menu" id="menu" hidden>
+            <button data-action="goal">🎯 Daily goal…</button>
+            <button data-action="export">⬇️ Export data</button>
+            <button data-action="import">⬆️ Import data</button>
+            <button data-action="stop" id="stopServerBtn">⏻ Stop kcal server</button>
+            <hr />
+            <div class="menu-hint">Shortcuts: <kbd>N</kbd> new meal · <kbd>E</kbd> exercise · <kbd>←</kbd><kbd>→</kbd> days · <kbd>T</kbd> today</div>
+          </div>
+        </div>
+        <input type="file" id="importFile" accept="application/json" hidden />
+      </div>
+    </header>
+
+    <!-- ───────────── Journal ───────────── -->
+    <main id="view-journal" class="view" data-view="journal">
+      <section class="daybar">
+        <button class="nav-arrow" id="prevDay" aria-label="Previous day">←</button>
+        <label class="daytitle" title="Pick a date">
+          <span class="day-name" id="dayName"></span>
+          <span class="day-date" id="dayDate"></span>
+          <input type="date" id="datePicker" aria-label="Pick a date" />
+        </label>
+        <button class="nav-arrow" id="nextDay" aria-label="Next day">→</button>
+        <button class="pill ghost" id="todayBtn" hidden>Back to today</button>
+      </section>
+
+      <section class="hero card">
+        <div class="table-setting">
+          <svg class="cutlery fork" viewBox="0 0 24 120" aria-hidden="true">
+            <path d="M4 4v30c0 6 3 9 6 10v72a2 2 0 0 0 4 0V44c3-1 6-4 6-10V4M9 4v28M15 4v28" />
+          </svg>
+          <div class="plate" id="plate"></div>
+          <svg class="cutlery knife" viewBox="0 0 24 120" aria-hidden="true">
+            <path d="M14 4c-7 8-9 26-9 40 0 4 2 6 5 6v66a2 2 0 0 0 4 0V4z" />
+          </svg>
+        </div>
+        <div class="hero-side">
+          <p class="mood" id="mood"></p>
+          <ul class="legend" id="legend"></ul>
+          <div class="remaining" id="remaining"></div>
+          <div class="protein-row" id="proteinRow"></div>
+        </div>
+      </section>
+
+      <section class="week card">
+        <div class="card-head">
+          <h2>The week on a plate</h2>
+          <span class="muted" id="weekStats"></span>
+        </div>
+        <div class="weekchart" id="weekChart"></div>
+      </section>
+
+      <section class="meals" id="meals"></section>
+    </main>
+
+    <!-- ───────────── Body ───────────── -->
+    <main id="view-body" class="view" data-view="body" hidden>
+      <section class="pantry-head">
+        <div>
+          <h1 class="display">Your body</h1>
+          <p class="muted">What your logging adds up to. These are estimates: they use your profile,
+            the Mifflin–St Jeor formula and about 7,700 kcal per kg of body fat.</p>
+        </div>
+      </section>
+
+      <div class="body-grid" id="bodyGrid">
+        <!-- fat burned -->
+        <section class="card body-card fat-card">
+          <div class="card-head">
+            <h2>Fat burned</h2>
+            <div class="seg" id="bRange" role="radiogroup" aria-label="Period">
+              <button data-range="7">7 days</button>
+              <button data-range="30">30 days</button>
+              <button data-range="all">All time</button>
+            </div>
+          </div>
+          <div class="fat-summary" id="bFat"></div>
+          <div class="bal-legend" id="bLegend">
+            <span><i class="sw def"></i>deficit · fat burned</span>
+            <span><i class="sw sur"></i>surplus</span>
+            <span><i class="sw none"></i>not logged</span>
+          </div>
+          <div class="balchart" id="bChart"></div>
+          <p class="body-note" id="bToday"></p>
+        </section>
+
+        <!-- profile -->
+        <section class="card body-card profile-card">
+          <div class="card-head"><h2>About you</h2><span class="muted" id="bProfileState"></span></div>
+          <div class="seg big" id="bSex" role="radiogroup" aria-label="Sex">
+            <button type="button" data-sex="f">Female</button>
+            <button type="button" data-sex="m">Male</button>
+          </div>
+          <div class="body-fields">
+            <label class="field"><span>Age</span>
+              <span class="mini-field"><input type="number" id="bAge" min="14" max="100" step="1" inputmode="numeric" placeholder="—" /><span>years</span></span></label>
+            <label class="field"><span>Height</span>
+              <span class="mini-field"><input type="number" id="bHeight" min="120" max="230" step="1" inputmode="numeric" placeholder="—" /><span>cm</span></span></label>
+            <label class="field"><span>Weight</span>
+              <span class="mini-field"><input type="number" id="bWeight" min="30" max="300" step="0.1" inputmode="decimal" placeholder="—" /><span>kg</span></span></label>
+          </div>
+          <label class="field"><span>Daily activity <em>· not counting workouts</em></span>
+            <select id="bActivity">
+              <option value="1.2">Mostly sitting: desk job, little walking</option>
+              <option value="1.375">Lightly active: on my feet part of the day</option>
+              <option value="1.55">Active: on my feet most of the day</option>
+              <option value="1.725">Very active: physical job</option>
+            </select>
+          </label>
+          <p class="body-note">Log workouts with 🔥 in the journal instead, so they aren't counted twice.</p>
+          <div class="energy" id="bEnergy"></div>
+          <p class="body-note" id="bWeighIns"></p>
+        </section>
+
+        <!-- planner -->
+        <section class="card body-card plan-card">
+          <div class="card-head"><h2>Plan your pace</h2></div>
+          <div class="pace">
+            Lose <b>1 kg</b> of fat every
+            <span class="mini-field"><input type="number" id="bPaceDays" min="7" max="365" step="1" inputmode="numeric" /><span>days</span></span>
+          </div>
+          <input type="range" class="pace-range" id="bPace" min="7" max="120" step="1" aria-label="Days per kg" />
+          <div class="plan-out" id="bPlan"></div>
+          <label class="field"><span>Goal weight <em>· optional</em></span>
+            <span class="mini-field"><input type="number" id="bTarget" min="30" max="300" step="0.1" inputmode="decimal" placeholder="—" /><span>kg</span></span></label>
+          <p class="body-note" id="bEta"></p>
+          <button type="button" class="btn primary" id="bUseGoal" hidden></button>
+        </section>
+      </div>
+    </main>
+
+    <!-- ───────────── Pantry ───────────── -->
+    <main id="view-pantry" class="view" data-view="pantry" hidden>
+      <section class="pantry-head">
+        <div>
+          <h1 class="display">The Pantry</h1>
+          <p class="muted">Your saved meals and every ingredient you cook with, with calories and protein. Click any of them to change it, or add your own.</p>
+        </div>
+        <button class="btn primary" id="newIngredientBtn">＋ New ingredient</button>
+      </section>
+      <section class="saved-section" id="savedSection" hidden></section>
+      <div class="pantry-tools">
+        <input type="search" class="search" id="pantrySearch" placeholder="Search the pantry…" autocomplete="off" />
+        <div class="seg" id="pantryFilter">
+          <button data-filter="all" class="on">All</button>
+          <button data-filter="mine">Mine</button>
+        </div>
+      </div>
+      <div class="pantry-grid" id="pantryGrid"></div>
+    </main>
+  </div>
+
+  <div class="fab-dock" id="fabDock">
+    <button class="fab-mini" id="fabEx" aria-label="Log exercise" title="Log exercise (E)">🔥</button>
+    <button class="fab" id="fab" aria-label="Log a meal" title="Log a meal (N)"><span>＋</span> Log a meal</button>
+  </div>
+
+  <!-- ───────────── Meal dialog ───────────── -->
+  <dialog class="sheet" id="mealDialog">
+    <form method="dialog" class="sheet-inner" id="mealForm" novalidate>
+      <header class="sheet-head">
+        <input class="title-input" id="mealName" placeholder="Name this meal…" maxlength="80" autocomplete="off" />
+        <button type="button" class="star-btn" id="mealStar" aria-pressed="false"></button>
+        <button type="button" class="icon-btn" data-close aria-label="Close">✕</button>
+      </header>
+      <p class="meal-context" id="mealContext" hidden></p>
+
+      <div class="type-pick" id="mealType" role="radiogroup" aria-label="Meal type"></div>
+
+      <div class="seg big" id="mealMode" role="tablist">
+        <button type="button" data-mode="ingredients" class="on">🧑‍🍳 I cooked it</button>
+        <button type="button" data-mode="quick">🛍️ Eaten out<span class="seg-extra"> · total only</span></button>
+      </div>
+
+      <div class="recent saved-row" id="savedRow" hidden></div>
+
+      <div class="mode-pane" data-pane="ingredients">
+        <div class="plate-list" id="plateList"></div>
+        <div class="picker">
+          <input type="search" class="search" id="pickerSearch" placeholder="Add an ingredient — search the pantry…" autocomplete="off" />
+          <div class="picker-grid" id="pickerGrid"></div>
+        </div>
+      </div>
+
+      <div class="mode-pane" data-pane="quick" hidden>
+        <label class="quick-kcal">
+          <input type="number" id="quickKcal" min="0" max="20000" step="1" inputmode="numeric" placeholder="0" />
+          <span>kcal</span>
+        </label>
+        <label class="quick-protein">
+          <span>Protein</span>
+          <input type="number" id="quickProtein" min="0" max="500" step="any" inputmode="decimal" placeholder="—" />
+          <span>g <em class="muted">· optional</em></span>
+        </label>
+        <p class="muted center">Use the label, the menu, or your best guess.</p>
+        <div class="recent" id="recentQuick"></div>
+      </div>
+
+      <footer class="sheet-foot">
+        <div class="total">
+          <span class="total-num" id="mealTotal">0</span>
+          <span class="total-unit">kcal</span>
+          <span class="total-prot" id="mealProt" hidden></span>
+        </div>
+        <div class="foot-actions">
+          <button type="button" class="btn danger ghost" id="deleteMealBtn" hidden>Delete</button>
+          <button type="button" class="btn ghost" data-close>Cancel</button>
+          <button type="submit" class="btn primary" id="saveMealBtn">Save meal</button>
+        </div>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- ───────────── Ingredient dialog ───────────── -->
+  <dialog class="sheet narrow" id="ingDialog">
+    <form method="dialog" class="sheet-inner" id="ingForm" novalidate>
+      <header class="sheet-head">
+        <h2 class="display sm" id="ingTitle">New ingredient</h2>
+        <button type="button" class="icon-btn" data-close aria-label="Close">✕</button>
+      </header>
+
+      <div class="ing-top">
+        <div class="ing-preview" id="ingPreview">🥕</div>
+        <div class="ing-fields">
+          <label class="field">
+            <span>Name</span>
+            <input id="ingName" maxlength="40" placeholder="e.g. Feta cheese" autocomplete="off" required />
+          </label>
+          <div class="field-row">
+            <label class="field">
+              <span>Calories</span>
+              <input id="ingKcal" type="number" min="0" max="2000" step="any" inputmode="decimal" placeholder="0" required />
+            </label>
+            <label class="field">
+              <span>Per</span>
+              <select id="ingUnit">
+                <option value="g">100 g</option>
+                <option value="ml">100 ml</option>
+                <option value="pc">1 piece</option>
+              </select>
+            </label>
+          </div>
+          <label class="field">
+            <span>Protein <em class="muted">— from the label; leave empty if you don't know</em></span>
+            <span class="mini-field wide"><input id="ingProtein" type="number" min="0" max="100" step="any" inputmode="decimal" placeholder="—" /><span id="ingProteinPer">g / 100 g</span></span>
+          </label>
+          <div class="field">
+            <span id="portionTitle">Count it in pieces too <em class="muted">— optional</em></span>
+            <div class="portion-row">
+              <span class="portion-one">1</span>
+              <input id="ingPortionName" list="portionNames" placeholder="piece" maxlength="16" autocomplete="off" aria-label="Portion name" />
+              <span class="portion-eq">=</span>
+              <input id="ingPortionSize" type="number" min="0" step="any" inputmode="decimal" placeholder="?" aria-label="Portion size" />
+              <span class="portion-unit" id="portionUnit">g</span>
+            </div>
+            <small class="portion-hint" id="portionHint"></small>
+            <datalist id="portionNames">
+              <option value="piece"></option><option value="slice"></option><option value="tbsp"></option><option value="tsp"></option>
+              <option value="cup"></option><option value="glass"></option><option value="bowl"></option><option value="handful"></option>
+              <option value="clove"></option><option value="scoop"></option><option value="square"></option><option value="can"></option>
+              <option value="bottle"></option><option value="bar"></option><option value="pot"></option>
+            </datalist>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <span>Icon <em class="muted">— pick one, or type/paste any emoji</em></span>
+        <div class="emoji-tools">
+          <input id="ingEmojiCustom" class="emoji-custom" maxlength="8" placeholder="✍️" aria-label="Custom emoji" />
+          <input type="search" class="search sm" id="emojiSearch" placeholder="Filter (e.g. fish, fruit, drink)" autocomplete="off" />
+        </div>
+        <div class="emoji-grid" id="emojiGrid"></div>
+      </div>
+
+      <label class="sync-meals" id="ingSync" hidden>
+        <input type="checkbox" id="ingSyncBox" />
+        <span><b id="ingSyncTitle">Also update logged meals</b>
+          <small id="ingSyncHint">Leave this off to keep past meals exactly as they were logged.</small></span>
+      </label>
+
+      <p class="form-error" id="ingError" role="alert"></p>
+
+      <footer class="sheet-foot">
+        <button type="button" class="btn danger ghost" id="deleteIngBtn" hidden>Delete</button>
+        <div class="foot-actions">
+          <button type="button" class="btn ghost" data-close>Cancel</button>
+          <button type="submit" class="btn primary">Save ingredient</button>
+        </div>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- ───────────── Exercise dialog ───────────── -->
+  <dialog class="sheet narrow" id="exDialog">
+    <form method="dialog" class="sheet-inner" id="exForm" novalidate>
+      <header class="sheet-head">
+        <input class="title-input" id="exName" placeholder="What did you do?" maxlength="60" autocomplete="off" />
+        <button type="button" class="icon-btn" data-close aria-label="Close">✕</button>
+      </header>
+
+      <div class="ex-grid" id="exGrid" role="radiogroup" aria-label="Activity"></div>
+
+      <label class="quick-kcal burn">
+        <input type="number" id="exKcal" min="0" max="10000" step="1" inputmode="numeric" placeholder="0" />
+        <span>kcal burned</span>
+      </label>
+
+      <div class="ex-estimate">
+        <label class="mini-field"><input type="number" id="exMinutes" min="0" max="1440" step="1" inputmode="numeric" placeholder="—" /><span>min</span></label>
+        <span class="muted">×</span>
+        <label class="mini-field"><input type="number" id="exWeight" min="20" max="400" step="0.1" inputmode="decimal" placeholder="—" /><span>kg</span></label>
+        <span class="ex-hint" id="exHint"></span>
+      </div>
+
+      <div class="recent" id="recentEx"></div>
+
+      <footer class="sheet-foot">
+        <button type="button" class="btn danger ghost" id="deleteExBtn" hidden>Delete</button>
+        <div class="foot-actions">
+          <button type="button" class="btn ghost" data-close>Cancel</button>
+          <button type="submit" class="btn primary" id="saveExBtn">Save</button>
+        </div>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- ───────────── Goal dialog ───────────── -->
+  <dialog class="sheet tiny" id="goalDialog">
+    <form method="dialog" class="sheet-inner" id="goalForm" novalidate>
+      <header class="sheet-head">
+        <h2 class="display sm">Daily goal</h2>
+        <button type="button" class="icon-btn" data-close aria-label="Close">✕</button>
+      </header>
+      <label class="quick-kcal">
+        <input type="number" id="goalInput" min="500" max="10000" step="10" inputmode="numeric" />
+        <span>kcal / day</span>
+      </label>
+      <div class="chips center" id="goalChips"></div>
+      <p class="goal-hint" id="goalHint"></p>
+      <footer class="sheet-foot">
+        <span></span>
+        <div class="foot-actions">
+          <button type="button" class="btn ghost" data-close>Cancel</button>
+          <button type="submit" class="btn primary">Set goal</button>
+        </div>
+      </footer>
+    </form>
+  </dialog>
+
+  <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
+  <div class="toast" id="toast" hidden></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

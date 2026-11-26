@@ -1,0 +1,161 @@
+// Starter pantry: [name, icon, unit, kcal, portion?]
+// kcal is per 100 g / 100 ml, or per piece when unit is "pc".
+// portion = [name, size in g or ml]: lets you log in pieces/slices/tbsp… as well as by weight
+// (for "pc" items it's the weight of one piece, so you can also log grams).
+// Values are typical averages (USDA-style); edit any of them in the Pantry.
+export const SEED_INGREDIENTS = [
+  // proteins
+  ["Egg", "🥚", "pc", 72, ["egg", 50]],
+  ["Chicken breast (raw)", "🍗", "g", 120, ["fillet", 170]],
+  ["Ground beef 15%", "🥩", "g", 250],
+  ["Salmon", "🐟", "g", 208, ["fillet", 150]],
+  ["Tuna, canned in water", "🥫", "g", 116, ["can", 112]],
+  ["Shrimp", "🦐", "g", 99, ["piece", 12]],
+  ["Bacon", "🥓", "g", 541, ["slice", 8]],
+  ["Greek yogurt", "🥣", "g", 97, ["pot", 150]],
+  ["Cheddar cheese", "🧀", "g", 402, ["slice", 20]],
+  ["Milk (whole)", "🥛", "ml", 64, ["glass", 250]],
+  ["Butter", "🧈", "g", 717, ["tbsp", 14]],
+  // grains & starch
+  ["Bread", "🍞", "g", 265, ["slice", 30]],
+  ["Baguette", "🥖", "g", 274, ["piece", 60]],
+  ["Croissant", "🥐", "pc", 231, ["piece", 57]],
+  ["Flatbread / tortilla", "🫓", "pc", 140, ["piece", 45]],
+  ["Rice (cooked)", "🍚", "g", 130, ["bowl", 160]],
+  ["Pasta (dry)", "🍝", "g", 371],
+  ["Oats", "🌾", "g", 389, ["tbsp", 10]],
+  ["Potato", "🥔", "g", 77, ["piece", 170]],
+  ["Sweet potato", "🍠", "g", 86, ["piece", 130]],
+  ["Corn", "🌽", "g", 86, ["cob", 90]],
+  // legumes, nuts
+  ["Chickpeas (cooked)", "🫘", "g", 164],
+  ["Green peas", "🫛", "g", 81],
+  ["Peanut butter", "🥜", "g", 588, ["tbsp", 16]],
+  ["Almonds", "🌰", "g", 579, ["almond", 1.2]],
+  // vegetables
+  ["Tomato", "🍅", "g", 18, ["piece", 120]],
+  ["Carrot", "🥕", "g", 41, ["piece", 61]],
+  ["Broccoli", "🥦", "g", 34],
+  ["Lettuce / greens", "🥬", "g", 15],
+  ["Cucumber", "🥒", "g", 15, ["piece", 300]],
+  ["Onion", "🧅", "g", 40, ["piece", 110]],
+  ["Garlic", "🧄", "g", 149, ["clove", 4]],
+  ["Bell pepper", "🫑", "g", 31, ["piece", 120]],
+  ["Chili pepper", "🌶️", "g", 40, ["piece", 15]],
+  ["Eggplant", "🍆", "g", 25, ["piece", 450]],
+  ["Mushrooms", "🍄", "g", 22, ["piece", 18]],
+  ["Avocado", "🥑", "g", 160, ["piece", 150]],
+  ["Olives", "🫒", "g", 115, ["olive", 4]],
+  ["Ginger", "🫚", "g", 80],
+  // fruit
+  ["Banana", "🍌", "pc", 105, ["banana", 118]],
+  ["Apple", "🍎", "pc", 95, ["apple", 182]],
+  ["Pear", "🍐", "pc", 101, ["pear", 178]],
+  ["Orange", "🍊", "pc", 62, ["orange", 131]],
+  ["Lemon", "🍋", "pc", 17, ["lemon", 58]],
+  ["Kiwi", "🥝", "pc", 42, ["kiwi", 69]],
+  ["Peach", "🍑", "pc", 59, ["peach", 150]],
+  ["Strawberries", "🍓", "g", 32, ["strawberry", 12]],
+  ["Blueberries", "🫐", "g", 57, ["handful", 40]],
+  ["Grapes", "🍇", "g", 69, ["grape", 5]],
+  ["Cherries", "🍒", "g", 63, ["cherry", 8]],
+  ["Mango", "🥭", "g", 60, ["piece", 200]],
+  ["Pineapple", "🍍", "g", 50, ["slice", 85]],
+  ["Watermelon", "🍉", "g", 30, ["slice", 280]],
+  ["Coconut (fresh)", "🥥", "g", 354],
+  // pantry & sweets
+  ["Olive oil", "🫗", "ml", 824, ["tbsp", 15]],
+  ["Honey", "🍯", "g", 304, ["tbsp", 21]],
+  ["Sugar", "🧂", "g", 387, ["tsp", 4]],
+  ["Dark chocolate", "🍫", "g", 546, ["square", 10]],
+  ["Ice cream", "🍨", "g", 207, ["scoop", 66]],
+  // drinks
+  ["Coffee (black)", "☕", "ml", 2, ["cup", 240]],
+  ["Tea", "🍵", "ml", 1, ["cup", 240]],
+  ["Orange juice", "🧃", "ml", 45, ["glass", 250]],
+  ["Soda", "🥤", "ml", 42, ["can", 330]],
+  ["Red wine", "🍷", "ml", 85, ["glass", 150]],
+  ["Beer", "🍺", "ml", 43, ["bottle", 330]],
+];
+
+// Protein in grams, on the same basis as the calories above (per 100 g / 100 ml, or per piece).
+// Typical values (USDA FoodData Central and common labels).
+export const SEED_PROTEIN = {
+  "Egg": 6.3, "Chicken breast (raw)": 22.5, "Ground beef 15%": 26, "Salmon": 20, "Tuna, canned in water": 25.5,
+  "Shrimp": 24, "Bacon": 37, "Greek yogurt": 9, "Cheddar cheese": 25, "Milk (whole)": 3.3, "Butter": 0.9,
+  "Bread": 9, "Baguette": 9.5, "Croissant": 4.7, "Flatbread / tortilla": 3.7, "Rice (cooked)": 2.7, "Pasta (dry)": 13,
+  "Oats": 17, "Potato": 2, "Sweet potato": 1.6, "Corn": 3.3, "Chickpeas (cooked)": 8.9, "Green peas": 5.4,
+  "Peanut butter": 25, "Almonds": 21, "Tomato": 0.9, "Carrot": 0.9, "Broccoli": 2.8, "Lettuce / greens": 1.4,
+  "Cucumber": 0.7, "Onion": 1.1, "Garlic": 6.4, "Bell pepper": 1, "Chili pepper": 1.9, "Eggplant": 1,
+  "Mushrooms": 3.1, "Avocado": 2, "Olives": 0.8, "Ginger": 1.8, "Banana": 1.3, "Apple": 0.5, "Pear": 0.6,
+  "Orange": 1.2, "Lemon": 0.6, "Kiwi": 0.8, "Peach": 1.4, "Strawberries": 0.7, "Blueberries": 0.7, "Grapes": 0.7,
+  "Cherries": 1.1, "Mango": 0.8, "Pineapple": 0.5, "Watermelon": 0.6, "Coconut (fresh)": 3.3, "Olive oil": 0,
+  "Honey": 0.3, "Sugar": 0, "Dark chocolate": 7.8, "Ice cream": 3.5, "Coffee (black)": 0.1, "Tea": 0,
+  "Orange juice": 0.7, "Soda": 0, "Red wine": 0.1, "Beer": 0.5,
+};
+
+// Activity presets: [name, emoji, MET]. kcal ≈ MET × body weight (kg) × hours.
+// MET values from the Compendium of Physical Activities (moderate effort).
+export const EXERCISES = [
+  ["Walking", "🚶", 3.5],
+  ["Running", "🏃", 9],
+  ["Cycling", "🚴", 7.5],
+  ["Swimming", "🏊", 6],
+  ["Strength training", "🏋️", 5],
+  ["HIIT", "⚡", 8],
+  ["Yoga", "🧘", 2.5],
+  ["Hiking", "🥾", 6],
+  ["Football", "⚽", 7],
+  ["Tennis", "🎾", 7.3],
+  ["Basketball", "🏀", 6.5],
+  ["Dancing", "💃", 5],
+  ["Rowing", "🚣", 7],
+  ["Climbing", "🧗", 8],
+  ["Other", "✨", 0],
+];
+
+// Icon library for new ingredients: [emoji, search keywords]
+export const EMOJI_LIBRARY = [
+  ["🍎", "apple red fruit"], ["🍏", "apple green fruit"], ["🍐", "pear fruit"], ["🍊", "orange tangerine citrus fruit"],
+  ["🍋", "lemon citrus fruit"], ["🍋‍🟩", "lime citrus fruit"], ["🍌", "banana fruit"], ["🍉", "watermelon fruit"],
+  ["🍇", "grapes fruit"], ["🍓", "strawberry berry fruit"], ["🫐", "blueberry berry fruit"], ["🍈", "melon fruit"],
+  ["🍒", "cherry fruit"], ["🍑", "peach fruit"], ["🥭", "mango fruit"], ["🍍", "pineapple fruit"],
+  ["🥥", "coconut fruit"], ["🥝", "kiwi fruit"], ["🍅", "tomato vegetable"], ["🍆", "eggplant aubergine vegetable"],
+  ["🥑", "avocado vegetable fruit"], ["🫛", "peas pod vegetable legume"], ["🥦", "broccoli vegetable"], ["🥬", "lettuce greens cabbage spinach kale vegetable"],
+  ["🥒", "cucumber zucchini vegetable"], ["🌶️", "chili pepper hot spice vegetable"], ["🫑", "bell pepper vegetable"], ["🌽", "corn maize vegetable grain"],
+  ["🥕", "carrot vegetable"], ["🫒", "olive"], ["🧄", "garlic vegetable"], ["🧅", "onion vegetable"],
+  ["🥔", "potato vegetable starch"], ["🍠", "sweet potato yam starch"], ["🫚", "ginger root spice"], ["🍄", "mushroom"],
+  ["🍄‍🟫", "mushroom brown"], ["🌰", "chestnut nut"], ["🥜", "peanut nut"], ["🫘", "beans legume lentils chickpeas"],
+  ["🌾", "grain oats wheat flour cereal"], ["🌿", "herb basil parsley mint greens"], ["🫙", "jar sauce jam spread"], ["🥐", "croissant bread pastry"],
+  ["🥯", "bagel bread"], ["🍞", "bread loaf toast"], ["🥖", "baguette bread"], ["🫓", "flatbread tortilla pita naan bread"],
+  ["🥨", "pretzel snack bread"], ["🥞", "pancakes breakfast"], ["🧇", "waffle breakfast"], ["🧀", "cheese dairy"],
+  ["🥚", "egg"], ["🍳", "fried egg cooking breakfast"], ["🧈", "butter dairy fat"], ["🥛", "milk dairy drink"],
+  ["🥣", "bowl yogurt cereal porridge"], ["🥓", "bacon meat pork"], ["🥩", "steak meat beef"], ["🍗", "chicken poultry meat"],
+  ["🍖", "meat bone lamb"], ["🌭", "hot dog sausage meat"], ["🍔", "burger meat fast food"], ["🍟", "fries fast food potato"],
+  ["🍕", "pizza fast food"], ["🥪", "sandwich"], ["🥙", "wrap kebab pita"], ["🧆", "falafel"],
+  ["🌮", "taco mexican"], ["🌯", "burrito wrap mexican"], ["🫔", "tamale mexican"], ["🥗", "salad greens"],
+  ["🥘", "paella stew pan dish"], ["🫕", "fondue pot"], ["🥫", "can canned soup tuna beans"], ["🍝", "pasta spaghetti noodles"],
+  ["🍜", "noodles ramen soup"], ["🍲", "stew soup pot"], ["🍛", "curry rice"], ["🍣", "sushi fish japanese"],
+  ["🍱", "bento box japanese"], ["🥟", "dumpling"], ["🍤", "shrimp tempura fried"], ["🍙", "rice ball onigiri"],
+  ["🍚", "rice cooked grain"], ["🍘", "rice cracker"], ["🍥", "fish cake"], ["🍢", "oden skewer"],
+  ["🍡", "dango sweet"], ["🥠", "fortune cookie"], ["🥮", "moon cake pastry"], ["🍧", "shaved ice dessert"],
+  ["🍨", "ice cream dessert"], ["🍦", "soft serve ice cream dessert"], ["🥧", "pie dessert"], ["🧁", "cupcake dessert"],
+  ["🍰", "cake dessert"], ["🎂", "birthday cake dessert"], ["🍮", "custard flan pudding dessert"], ["🍭", "lollipop candy sweet"],
+  ["🍬", "candy sweet sugar"], ["🍫", "chocolate sweet"], ["🍿", "popcorn snack"], ["🍩", "donut sweet"],
+  ["🍪", "cookie biscuit sweet"], ["🍯", "honey sweet"], ["🧂", "salt sugar seasoning"], ["🫗", "oil pour liquid"],
+  ["🐟", "fish salmon tuna cod trout sardine mackerel"], ["🐠", "fish tropical"], ["🦐", "shrimp prawn seafood"], ["🦞", "lobster seafood"],
+  ["🦀", "crab seafood"], ["🦑", "squid calamari seafood"], ["🐙", "octopus seafood"], ["🦪", "oyster seafood"],
+  ["☕", "coffee drink hot"], ["🍵", "tea matcha drink hot"], ["🫖", "teapot tea drink"], ["🧃", "juice box drink"],
+  ["🥤", "soda cup drink"], ["🧋", "bubble tea boba drink"], ["🧉", "mate drink"], ["🍶", "sake drink"],
+  ["🍺", "beer drink alcohol"], ["🍷", "wine drink alcohol"], ["🥂", "champagne drink alcohol"], ["🥃", "whisky drink alcohol"],
+  ["🍸", "cocktail drink alcohol"], ["🍹", "tropical drink cocktail"], ["🍼", "baby bottle milk"], ["🧊", "ice"],
+  ["🥡", "takeout box"], ["🥄", "spoon"], ["🫧", "bubbles sparkling water"], ["💧", "water drop"],
+  ["💊", "supplement pill vitamin"], ["⚡", "energy bar protein"], ["🌱", "sprout seeds tofu vegan"], ["🍽️", "plate meal"],
+];
+
+export const MEAL_TYPES = [
+  { id: "breakfast", label: "Breakfast", emoji: "☀️", color: "--c-breakfast" },
+  { id: "lunch", label: "Lunch", emoji: "🥗", color: "--c-lunch" },
+  { id: "dinner", label: "Dinner", emoji: "🌙", color: "--c-dinner" },
+  { id: "snack", label: "Snacks", emoji: "🍪", color: "--c-snack" },
+];
