@@ -150,6 +150,13 @@ let backend = "server"; // "server" | "local"
 let saveTimer = null;
 // Set when running inside kcal.app (the native macOS window).
 const native = window.webkit?.messageHandlers?.kcal || null;
+const nativeStore = window.webkit?.messageHandlers?.store || null;
+if (native) {
+  // send page errors to ~/Library/Logs/kcal.log
+  const report = (msg) => native.postMessage({ type: "log", msg: String(msg).slice(0, 2000) });
+  window.addEventListener("error", (e) => report(`error: ${e.message} (${e.filename}:${e.lineno})`));
+  window.addEventListener("unhandledrejection", (e) => report(`unhandled: ${e.reason?.stack || e.reason}`));
+}
 
 function freshState() {
   return {
@@ -247,6 +254,11 @@ async function save() {
   } catch {}
   if (backend === "local") return setSaveState("local");
   try {
+    if (nativeStore) {
+      // kcal.app writes data/kcal.json itself: no server, no network port
+      await nativeStore.postMessage(JSON.stringify(state, null, 1));
+      return setSaveState("saved");
+    }
     const res = await fetch("/api/state", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
@@ -274,7 +286,7 @@ function setSaveState(s) {
     saving: "saving…",
     saved: "✓ saved locally",
     local: "browser storage only",
-    error: "⚠ couldn't save — is the server running?",
+    error: native ? "⚠ couldn't save — see File → Show Log" : "⚠ couldn't save — is the server running?",
   }[s];
   el.title =
     s === "local"
@@ -2311,4 +2323,5 @@ function bind() {
   buildPlate();
   bind();
   setView(viewFromHash());
+  native?.postMessage({ type: "log", msg: `journal loaded (${backend}): ${state.ingredients.length} ingredients, ${Object.keys(state.days).length} days` });
 })();

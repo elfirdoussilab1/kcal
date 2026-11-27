@@ -6,42 +6,33 @@ you didn't cook yourself.
 
 ## Run it
 
-```bash
-python3 server.py
-```
-
-It opens http://localhost:8642. On macOS you can also double-click `kcal.command`.
-
-You only need Python 3. Nothing to install.
-
-### As a Mac app
+kcal is a native macOS app. Build and install it once:
 
 ```bash
 ./tools/build-mac-app.sh
 ```
 
-This builds `kcal.app`, a native macOS app with its own window (no browser involved),
-using the icon from `assets/icon.png`, and installs it in `/Applications`. Open it from
-Finder, Launchpad, Spotlight or the Dock.
+This builds `kcal.app` with the icon from `assets/icon.png` and installs it in `/Applications`.
+Open it from Finder, Launchpad, Spotlight or the Dock.
 
-The app runs the server quietly in the background and stops it when you quit (⌘Q or
-closing the window). If a server is already running, for example from `kcal.command`,
-the app uses it and leaves it running. *File* → *Show Data Folder* opens `data/`.
-Server logs go to `~/Library/Logs/kcal.log`.
+The app needs no server and opens no network port: it shows the page from `static/` in its own
+window and reads and writes `data/kcal.json` itself. Edits to `static/` show up after ⌘R (no
+rebuild needed). *File* → *Show Data Folder* opens `data/`, and *File* → *Show Log* opens
+`~/Library/Logs/kcal.log`.
 
-Building needs Apple's command line tools (`xcode-select --install`). The app's source
-is `tools/mac/kcal.swift`. If you move this project folder, run the build script again.
-To change the icon, edit `assets/icon.svg`, re-export it as a 1024×1024 PNG to
-`assets/icon.png`, then rebuild.
+Building needs Apple's command line tools (`xcode-select --install`). The app's source is
+`tools/mac/kcal.swift`. If you move this project folder, run the build script again. To change
+the icon, edit `assets/icon.svg`, re-export it as a 1024×1024 PNG to `assets/icon.png`, then
+rebuild.
+
+`server.py` is only for development: `python3 server.py --no-browser --port <port>` serves the
+same page to a browser, for testing. The app never uses it.
 
 ## Where your data lives
 
-Everything is stored in `data/kcal.json` on this computer. The server also keeps one
-backup per day in `data/backups/`. You can export or import the whole journal from
+Everything is stored in `data/kcal.json` on this computer, with one backup per day in
+`data/backups/`. You can export or import the whole journal from
 the `⋯` menu.
-
-If you open `static/index.html` without the server, the app still works, but it saves
-to browser storage only.
 
 ## Features
 

@@ -13,7 +13,6 @@ APP="$PROJECT_DIR/kcal.app"
 ICON_PNG="$PROJECT_DIR/assets/icon.png"
 
 [[ -f "$ICON_PNG" ]] || { echo "missing $ICON_PNG"; exit 1; }
-BUILD_PY="$(command -v python3 || true)"
 
 echo "→ building $APP"
 rm -rf "$APP"
@@ -48,22 +47,19 @@ cat > "$PLIST" <<'XML'
   <key>CFBundleExecutable</key><string>kcal</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>2.0</string>
-  <key>CFBundleVersion</key><string>2</string>
+  <key>CFBundleShortVersionString</key><string>3.0</string>
+  <key>CFBundleVersion</key><string>3</string>
   <key>NSHumanReadableCopyright</key><string>Your personal calorie journal.</string>
   <key>LSApplicationCategoryType</key><string>public.app-category.healthcare-fitness</string>
   <key>LSMinimumSystemVersion</key><string>11.0</string>
   <key>NSPrincipalClass</key><string>NSApplication</string>
   <key>NSHighResolutionCapable</key><true/>
   <key>NSSupportsAutomaticGraphicsSwitching</key><true/>
-  <key>NSAppTransportSecurity</key>
-  <dict><key>NSAllowsLocalNetworking</key><true/></dict>
 </dict>
 </plist>
 XML
-# Where the project (server.py, static/, data/) lives, and which python3 to use.
+# Where the project (static/ and data/) lives.
 plutil -replace KcalProjectDir -string "$PROJECT_DIR" "$PLIST"
-plutil -replace KcalPython -string "$BUILD_PY" "$PLIST"
 
 # Ad-hoc signature keeps macOS happy about the bundle; harmless if it fails.
 codesign --force --deep --sign - "$APP" >/dev/null 2>&1 || true
