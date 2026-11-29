@@ -2,3 +2,7 @@ data/
 __pycache__/
 .DS_Store
 kcal.app/
+windows/static/
+windows/dist/
+windows/build/
+windows/rsrc_windows_*.syso

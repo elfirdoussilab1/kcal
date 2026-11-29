@@ -149,8 +149,11 @@ let state = null;
 let backend = "server"; // "server" | "local"
 let saveTimer = null;
 // Set when running inside kcal.app (the native macOS window).
-const native = window.webkit?.messageHandlers?.kcal || null;
-const nativeStore = window.webkit?.messageHandlers?.store || null;
+// Set inside kcal.exe (Windows), which provides window.kcalHost.
+const host = window.kcalHost || null;
+const mac = window.webkit?.messageHandlers?.kcal || null;
+const native = mac || (host ? { postMessage: (m) => host.post(m) } : null);
+const nativeStore = window.webkit?.messageHandlers?.store || (host ? { postMessage: (data) => host.save(data) } : null);
 if (native) {
   // send page errors to ~/Library/Logs/kcal.log
   const report = (msg) => native.postMessage({ type: "log", msg: String(msg).slice(0, 2000) });
@@ -286,7 +289,9 @@ function setSaveState(s) {
     saving: "saving…",
     saved: "✓ saved locally",
     local: "browser storage only",
-    error: native ? "⚠ couldn't save — see File → Show Log" : "⚠ couldn't save — is the server running?",
+    error: mac
+      ? "⚠ couldn't save — see File → Show Log"
+      : host ? "⚠ couldn't save — see kcal.log in %APPDATA%\\kcal" : "⚠ couldn't save — is the server running?",
   }[s];
   el.title =
     s === "local"
@@ -1806,7 +1811,7 @@ function applyTheme(t) {
 
 function exportData() {
   const name = `kcal-backup-${todayKey()}.json`;
-  if (native) return native.postMessage({ type: "export", name, data: JSON.stringify(state, null, 1) });
+  if (mac) return native.postMessage({ type: "export", name, data: JSON.stringify(state, null, 1) });
   const blob = new Blob([JSON.stringify(state, null, 1)], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);

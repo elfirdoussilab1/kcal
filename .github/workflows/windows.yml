@@ -1,0 +1,82 @@
+# Builds kcal-setup.exe, tests it on a real Windows machine, and, for a version
+# tag (git tag v1.0.0 && git push origin v1.0.0), publishes it as a GitHub release.
+# The download link to share is then always:
+#   https://github.com/<owner>/<repo>/releases/latest/download/kcal-setup.exe
+name: Windows app
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: windows/go.mod
+          cache-dependency-path: windows/go.sum
+      - run: sudo apt-get update && sudo apt-get install -y nsis
+      - name: Build
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then V="${GITHUB_REF_NAME#v}"; else V="$(cat windows/VERSION)"; fi
+          ./windows/build.sh "$V"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kcal-windows
+          path: windows/dist/
+
+  test:
+    needs: build
+    runs-on: windows-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: kcal-windows
+          path: dist
+      - name: App opens, shows the journal and saves (self-test)
+        shell: pwsh
+        run: |
+          $env:KCAL_DATA_DIR = "$env:RUNNER_TEMP\kcal-test"
+          $p = Start-Process dist\kcal.exe -ArgumentList "--selftest" -PassThru -Wait
+          Get-Content "$env:KCAL_DATA_DIR\kcal.log"
+          if ($p.ExitCode -ne 0) { throw "self-test failed (exit $($p.ExitCode))" }
+          $state = Get-Content "$env:KCAL_DATA_DIR\kcal.json" -Raw | ConvertFrom-Json
+          if ($state.settings.goal -ne 1777) { throw "the journal wasn't saved" }
+          "saved: $($state.ingredients.Count) ingredients, goal $($state.settings.goal)"
+      - name: Installer installs and uninstalls silently
+        shell: pwsh
+        run: |
+          Start-Process dist\kcal-setup.exe -ArgumentList "/S" -Wait
+          $dir = "$env:LOCALAPPDATA\Programs\kcal"
+          foreach ($f in "$dir\kcal.exe", "$dir\uninstall.exe",
+                         "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\kcal.lnk",
+                         "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\kcal") {
+            if (-not (Test-Path $f)) { throw "missing after install: $f" }
+          }
+          Start-Process "$dir\uninstall.exe" -ArgumentList "/S", "_?=$dir" -Wait
+          if (Test-Path "$dir\kcal.exe") { throw "kcal.exe still there after uninstall" }
+          "install + uninstall OK"
+
+  release:
+    needs: test
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: kcal-windows
+          path: dist
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/kcal-setup.exe
+          body: |
+            **Windows:** download `kcal-setup.exe` below and open it. kcal installs in a few seconds
+            (no admin rights needed) and appears in the Start menu and on the desktop.
+
+            If Windows shows "Windows protected your PC", click **More info** → **Run anyway**
+            (the installer isn't code-signed).

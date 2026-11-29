@@ -25,6 +25,35 @@ Building needs Apple's command line tools (`xcode-select --install`). The app's 
 the icon, edit `assets/icon.svg`, re-export it as a 1024×1024 PNG to `assets/icon.png`, then
 rebuild.
 
+### Windows
+
+kcal also runs on Windows 10 and 11. Windows users only need one file, `kcal-setup.exe`:
+they open it, it installs in a few seconds (no admin rights), and kcal appears in the Start menu
+and on the desktop. Their journal is saved in `%APPDATA%\kcal\kcal.json` (with daily backups), and
+kcal can be uninstalled from *Settings → Apps*.
+
+**Sharing a download link.** Push a version tag and GitHub builds, tests and publishes the
+installer (see `.github/workflows/windows.yml`):
+
+```bash
+git tag v1.0.0 && git push origin v1.0.0
+```
+
+The link to send is then always the latest version:
+`https://github.com/<you>/<repo>/releases/latest/download/kcal-setup.exe` (the repository must
+be public for others to download it).
+
+**Building it yourself** (on macOS or Linux): `brew install go makensis`, then
+
+```bash
+./windows/build.sh 1.0.0      # → windows/dist/kcal-setup.exe
+```
+
+The installer isn't code-signed, so Windows may say "Windows protected your PC" the first time:
+click **More info** → **Run anyway**. The Windows app is `windows/main.go`: it shows the same
+`static/` page (embedded in `kcal.exe`) in a Microsoft Edge WebView2 window, without a server or
+network port.
+
 `server.py` is only for development: `python3 server.py --no-browser --port <port>` serves the
 same page to a browser, for testing. The app never uses it.
 
